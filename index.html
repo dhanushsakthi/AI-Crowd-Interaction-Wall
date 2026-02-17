@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Crowd Interaction Wall – Live Visitor Analytics</title>
+  <meta name="description" content="Interactive AI analytics platform with live visitor insights, mood tracking, and real-time data visualization for exhibitions and symposiums.">
+
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="css/styles.css">
+
+  <!-- Favicon (data URI - neural network icon) -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+</head>
+<body>
+
+  <!-- Grid Background -->
+  <div class="grid-bg"></div>
+
+  <!-- ============================================
+       WELCOME SCREEN
+       ============================================ -->
+  <div id="welcome-screen">
+    <canvas id="welcome-canvas"></canvas>
+    <div class="welcome-content">
+      <div class="welcome-icon">
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="ring"></div>
+        <div class="core"></div>
+      </div>
+
+      <h1 class="welcome-title">AI Crowd Interaction Wall</h1>
+
+      <div class="welcome-subtitle">
+        <span id="welcome-typewriter"></span>
+        <span class="cursor"></span>
+      </div>
+
+      <div class="welcome-buttons">
+        <button class="welcome-btn interact" id="btn-interact">
+          <span class="icon">🎯</span>
+          <span>Enter as Visitor</span>
+        </button>
+        <button class="welcome-btn dashboard" id="btn-dashboard">
+          <span class="icon">📊</span>
+          <span>Open Analytics Wall</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================
+       MAIN APPLICATION
+       ============================================ -->
+  <div id="app">
+
+    <!-- ── Header ── -->
+    <header class="app-header">
+      <div class="header-logo">
+        <div class="logo-icon">🧠</div>
+        <h1>AI WALL</h1>
+      </div>
+
+      <nav class="header-nav">
+        <button class="nav-btn" id="nav-interact">🎯 Interact</button>
+        <button class="nav-btn" id="nav-dashboard">📊 Dashboard</button>
+        <button class="nav-btn" id="btn-clear-data" style="opacity:0.4; font-size:0.7rem;">🗑️ Reset</button>
+      </nav>
+
+      <div class="header-live">
+        <div class="live-dot"></div>
+        <span>LIVE</span>
+        <span id="live-clock">00:00:00</span>
+      </div>
+    </header>
+
+    <!-- ============================================
+         INTERACTION VIEW (Visitor Panel)
+         ============================================ -->
+    <section id="interaction-view" class="view">
+
+      <!-- Visitor Name -->
+      <div class="interaction-section">
+        <div class="section-label">👤 Your Identity</div>
+        <div class="name-input-wrap glass-card">
+          <input type="text" class="name-input" id="visitor-name"
+                 placeholder="Enter your name (or stay anonymous)" maxlength="40" autocomplete="off">
+        </div>
+      </div>
+
+      <!-- Mood Selection -->
+      <div class="interaction-section">
+        <div class="section-label">😊 How are you feeling?</div>
+        <div class="mood-grid">
+          <button class="mood-btn happy" data-mood="Happy" id="mood-happy">
+            <span class="emoji">😊</span>
+            <span class="label">Happy</span>
+          </button>
+          <button class="mood-btn neutral" data-mood="Neutral" id="mood-neutral">
+            <span class="emoji">😐</span>
+            <span class="label">Neutral</span>
+          </button>
+          <button class="mood-btn excited" data-mood="Excited" id="mood-excited">
+            <span class="emoji">🤩</span>
+            <span class="label">Excited</span>
+          </button>
+          <button class="mood-btn curious" data-mood="Curious" id="mood-curious">
+            <span class="emoji">🤔</span>
+            <span class="label">Curious</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Poll -->
+      <div class="interaction-section">
+        <div class="section-label">📊 Quick Poll</div>
+        <div class="glass-card">
+          <p class="poll-question" id="poll-question">Loading question...</p>
+          <div class="poll-options" id="poll-options">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Visitor Thought -->
+      <div class="interaction-section">
+        <div class="section-label">💭 Share a Thought</div>
+        <div class="thought-input-wrap glass-card">
+          <textarea class="thought-input" id="thought-input"
+                    placeholder="What excites you about AI? Share your thought..."
+                    maxlength="200"></textarea>
+          <span class="char-count" id="char-count">0/200</span>
+        </div>
+      </div>
+
+      <!-- Submit -->
+      <div class="submit-section">
+        <button class="submit-btn" id="submit-btn">⚡ SUBMIT YOUR DATA</button>
+        <div class="cooldown-text" id="cooldown-text"></div>
+      </div>
+
+    </section>
+
+    <!-- ============================================
+         DASHBOARD VIEW (Analytics Wall)
+         ============================================ -->
+    <section id="dashboard-view" class="view">
+
+      <div class="dashboard-grid">
+
+        <!-- ── Stat Cards Row ── -->
+        <div class="glass-card stat-card" id="stat-visitors">
+          <div class="stat-value cyan animate-number" id="total-visitors">0</div>
+          <div class="stat-label">Unique Visitors</div>
+        </div>
+
+        <div class="glass-card stat-card" id="stat-submissions">
+          <div class="stat-value green animate-number" id="total-submissions">0</div>
+          <div class="stat-label">Total Submissions</div>
+        </div>
+
+        <div class="glass-card stat-card" id="stat-moods">
+          <div class="stat-value magenta animate-number" id="total-moods">0</div>
+          <div class="stat-label">Mood Entries</div>
+        </div>
+
+        <div class="glass-card stat-card" id="stat-polls">
+          <div class="stat-value orange animate-number" id="total-polls">0</div>
+          <div class="stat-label">Poll Responses</div>
+        </div>
+
+        <!-- ── Mood Distribution ── -->
+        <div class="glass-card chart-card" id="mood-card">
+          <div class="card-header">
+            <span class="card-title">Mood Distribution</span>
+            <span class="card-badge">LIVE</span>
+          </div>
+          <canvas id="mood-chart"></canvas>
+        </div>
+
+        <!-- ── Popular Choices ── -->
+        <div class="glass-card chart-card" id="bar-card">
+          <div class="card-header">
+            <span class="card-title">Popular Choices</span>
+            <span class="card-badge">AGGREGATED</span>
+          </div>
+          <canvas id="bar-chart"></canvas>
+        </div>
+
+        <!-- ── Trend Line ── -->
+        <div class="glass-card chart-card full-width">
+          <div class="card-header">
+            <span class="card-title">Activity Timeline (Last 30 Min)</span>
+            <span class="card-badge">REAL-TIME</span>
+          </div>
+          <canvas id="line-chart"></canvas>
+        </div>
+
+        <!-- ── AI Prediction ── -->
+        <div class="glass-card prediction-card">
+          <div class="card-header">
+            <span class="card-title">🧠 AI Prediction Engine</span>
+            <span class="card-badge" style="background:rgba(0,255,136,0.1);color:#00ff88;border-color:rgba(0,255,136,0.2);">AI</span>
+          </div>
+          <div class="prediction-content">
+            <div class="prediction-main">
+              <div class="prediction-gauge">
+                <canvas id="gauge-canvas"></canvas>
+                <div class="gauge-value" id="gauge-value">0%</div>
+              </div>
+              <div class="prediction-info">
+                <h3>Next Popular Mood</h3>
+                <div class="prediction-value" id="prediction-value">⏳ Collecting data...</div>
+                <div class="prediction-reasoning" id="prediction-reasoning">Submit interactions to activate predictions</div>
+              </div>
+            </div>
+            <div class="prediction-list" id="prediction-list">
+              <!-- Filled by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Heatmap ── -->
+        <div class="glass-card heatmap-card">
+          <div class="card-header">
+            <span class="card-title">Activity Heatmap</span>
+            <span class="card-badge">2H WINDOW</span>
+          </div>
+          <div class="heatmap-container">
+            <canvas id="heatmap-canvas"></canvas>
+          </div>
+          <div class="heatmap-labels">
+            <span>2h ago</span>
+            <span>1h ago</span>
+            <span>Now</span>
+          </div>
+        </div>
+
+        <!-- ── Leaderboard ── -->
+        <div class="glass-card leaderboard-card">
+          <div class="card-header">
+            <span class="card-title">🏆 Most Active Visitors</span>
+            <span class="card-badge">TOP 5</span>
+          </div>
+          <div class="leaderboard-list" id="leaderboard-list">
+            <div class="empty-state">
+              <div class="empty-icon">🏆</div>
+              <div>No visitors yet — be the first!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Live Feed ── -->
+        <div class="glass-card feed-card" id="feed-card-el">
+          <div class="card-header">
+            <span class="card-title">💬 Live Feed</span>
+            <span class="card-badge">STREAMING</span>
+          </div>
+          <div class="feed-list" id="feed-list">
+            <div class="empty-state">
+              <div class="empty-icon">💭</div>
+              <div>Waiting for visitor submissions...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── AI Insights ── -->
+        <div class="glass-card" style="grid-column: span 4;">
+          <div class="card-header">
+            <span class="card-title">🔮 AI Insights</span>
+            <span class="card-badge" style="background:rgba(168,85,247,0.1);color:#a855f7;border-color:rgba(168,85,247,0.2);">ANALYSIS</span>
+          </div>
+          <div id="insights-list" style="color: var(--text-secondary);">
+            <div style="margin-bottom: 0.5rem; font-size: 0.85rem;">🚀 Waiting for first visitor interaction...</div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Success Overlay -->
+  <div class="success-overlay" id="success-overlay">
+    <div class="success-content">
+      <div class="success-icon">✨</div>
+      <div class="success-text">DATA RECEIVED!</div>
+      <div class="success-sub">Your input is now live on the analytics wall</div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- JavaScript Modules -->
+  <script src="js/data.js"></script>
+  <script src="js/ai-engine.js"></script>
+  <script src="js/interaction.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/app.js"></script>
+
+</body>
+</html>
